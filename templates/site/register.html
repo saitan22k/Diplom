@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Регистрация — thesortage</title>
+  <link rel="stylesheet" href="/static/css/style.css?ver=712"/>
+  <style>
+    body { background: #f7f9fb; font-family: Inter, Arial, sans-serif; margin: 0; color: #050f0f; }
+    .auth-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; }
+    .auth-logo { margin-bottom: 32px; }
+    .auth-logo img { height: 36px; }
+    .auth-card { background: #fff; border-radius: 20px; box-shadow: 0 2px 16px rgba(0,0,0,.07); padding: 40px; width: 100%; max-width: 420px; }
+    .auth-card h1 { font-size: 24px; font-weight: 800; margin: 0 0 8px; }
+    .auth-card p { color: #73818e; font-size: 14px; margin: 0 0 28px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .field input { width: 100%; padding: 11px 14px; border: 1.5px solid #d9e1e8; border-radius: 10px; font-size: 14px; outline: none; box-sizing: border-box; transition: border-color .2s; }
+    .field input:focus { border-color: #050f0f; }
+    .field .err { color: #dc2626; font-size: 12px; margin-top: 4px; }
+    .btn-submit { width: 100%; padding: 13px; background: #050f0f; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+    .btn-submit:hover { background: #333; }
+    .auth-foot { text-align: center; margin-top: 20px; font-size: 14px; color: #73818e; }
+    .auth-foot a { color: #050f0f; font-weight: 600; text-decoration: none; }
+    .flash { background: #d1fae5; border: 1px solid #6ee7b7; color: #065f46; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <a class="auth-logo" href="/"><img src="/static/img/logo.svg" alt="thesortage"/></a>
+
+  <div class="auth-card">
+    <h1>Создать аккаунт</h1>
+    <p>Отслеживайте заказы и получайте персональные рекомендации</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="field">
+        {{ form.username.label }}
+        {{ form.username(placeholder="Имя пользователя") }}
+        {% for e in form.username.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="field">
+        {{ form.email.label }}
+        {{ form.email(placeholder="your@email.com") }}
+        {% for e in form.email.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="field">
+        {{ form.password.label }}
+        {{ form.password(placeholder="Минимум 6 символов") }}
+        {% for e in form.password.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="field">
+        {{ form.password2.label }}
+        {{ form.password2(placeholder="Повторите пароль") }}
+        {% for e in form.password2.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn-submit">Зарегистрироваться</button>
+    </form>
+  </div>
+
+  <div class="auth-foot">
+    Уже есть аккаунт? <a href="{{ url_for('user_login') }}">Войти</a>
+  </div>
+</div>
+</body>
+</html>

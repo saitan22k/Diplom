@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказы — Админ</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { background: #f7f9fb; font-family: Inter, Arial, sans-serif; margin: 0; color: #050f0f; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .page-header h1 { font-size: 28px; margin: 0; }
+    .nav-links { display: flex; gap: 20px; }
+    .nav-links a { color: #586776; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: #050f0f; }
+
+    /* Фильтры по статусу */
+    .status-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .status-btn { padding: 7px 16px; border-radius: 20px; border: 1px solid #d9e1e8; background: #fff;
+                  color: #586776; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .status-btn.active, .status-btn:hover { background: #050f0f; color: #fff; border-color: #050f0f; }
+
+    /* Таблица */
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f7f9fb; }
+    th { padding: 14px 16px; text-align: left; font-size: 12px; color: #73818e; font-weight: 700;
+         text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #eef2f5; }
+    td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid #eef2f5; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbfc; }
+
+    /* Бейджи статусов */
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .badge-new { background: #fff3cd; color: #856404; }
+    .badge-awaiting { background: #cfe2ff; color: #084298; }
+    .badge-paid { background: #d1e7dd; color: #0a3622; }
+    .badge-shipped { background: #e2e3e5; color: #41464b; }
+    .badge-delivered { background: #badbcc; color: #0a3622; }
+    .badge-cancelled { background: #f8d7da; color: #842029; }
+
+    /* Форма смены статуса */
+    .status-form { display: flex; gap: 6px; align-items: center; }
+    .status-form select { padding: 5px 8px; border: 1px solid #d9e1e8; border-radius: 8px;
+                          font-size: 13px; background: #f7f9fb; }
+    .status-form button { padding: 5px 12px; background: #050f0f; color: #fff; border: none;
+                          border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; }
+    .status-form button:hover { background: #333; }
+
+    /* Пагинация */
+    .pagination { display: flex; gap: 6px; justify-content: center; margin-top: 24px; }
+    .pagination a, .pagination span { padding: 8px 14px; border-radius: 8px; border: 1px solid #d9e1e8;
+                                      text-decoration: none; color: #586776; font-size: 14px; font-weight: 600; }
+    .pagination a:hover { background: #f0f3f5; }
+    .pagination .current { background: #050f0f; color: #fff; border-color: #050f0f; }
+
+    .empty { text-align: center; padding: 60px 20px; color: #73818e; }
+    .order-id { font-weight: 800; color: #050f0f; }
+    .customer { font-weight: 600; }
+    .amount { font-weight: 800; }
+
+    @media (max-width: 900px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      td { padding: 8px 16px; border: none; }
+      td::before { content: attr(data-label); font-weight: 700; color: #73818e; font-size: 11px;
+                   text-transform: uppercase; display: block; margin-bottom: 2px; }
+      tr { border-bottom: 1px solid #eef2f5; padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-header">
+    <h1>Заказы</h1>
+    <div class="nav-links">
+      <a href="{{ url_for('admin_dashboard') }}">Товары</a>
+      <a href="{{ url_for('admin_analytics') }}">Аналитика</a>
+      <a href="{{ url_for('logout') }}">Выйти</a>
+    </div>
+  </div>
+
+  <!-- Фильтры по статусу -->
+  <div class="status-filters">
+    <a class="status-btn {% if not status_filter %}active{% endif %}" href="{{ url_for('admin_orders') }}">Все</a>
+    <a class="status-btn {% if status_filter == 'new' %}active{% endif %}" href="?status=new">🆕 Новые</a>
+    <a class="status-btn {% if status_filter == 'awaiting_confirmation' %}active{% endif %}" href="?status=awaiting_confirmation">🧾 Чек загружен</a>
+    <a class="status-btn {% if status_filter == 'paid' %}active{% endif %}" href="?status=paid">✅ Оплачен</a>
+    <a class="status-btn {% if status_filter == 'shipped' %}active{% endif %}" href="?status=shipped">📦 Отправлен</a>
+    <a class="status-btn {% if status_filter == 'delivered' %}active{% endif %}" href="?status=delivered">🏠 Доставлен</a>
+    <a class="status-btn {% if status_filter == 'cancelled' %}active{% endif %}" href="?status=cancelled">❌ Отменён</a>
+  </div>
+
+  <div class="card">
+    {% if orders.items %}
+    <table>
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Покупатель</th>
+          <th>Состав заказа</th>
+          <th>Сумма</th>
+          <th>Дата</th>
+          <th>Статус</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders.items %}
+        <tr>
+          <td data-label="№"><span class="order-id">#{{ order.id }}</span></td>
+          <td data-label="Покупатель">
+            <div class="customer">{{ order.customer_name }}</div>
+            <div style="color:#73818e;font-size:12px;">{{ order.customer_phone }}</div>
+            {% if order.customer_email %}
+            <div style="color:#73818e;font-size:12px;">{{ order.customer_email }}</div>
+            {% endif %}
+          </td>
+          <td data-label="Состав">
+            {% for item in order.items %}
+            <div style="font-size:13px;">{{ item.product.manufacturer }} {{ item.product.model }}
+              <span style="color:#73818e;">× {{ item.quantity }}, р.{{ item.size }}</span>
+            </div>
+            {% endfor %}
+          </td>
+          <td data-label="Сумма">
+            <span class="amount">{{ (order.total_price + order.delivery_price)|int }} ₽</span>
+            <div style="color:#73818e;font-size:12px;">+ {{ order.delivery_price|int }} ₽ доставка</div>
+          </td>
+          <td data-label="Дата">
+            <div>{{ order.created_at.strftime('%d.%m.%Y') }}</div>
+            <div style="color:#73818e;font-size:12px;">{{ order.created_at.strftime('%H:%M') }}</div>
+          </td>
+          <td data-label="Статус">
+            {% if order.status == 'new' %}<span class="badge badge-new">Новый</span>
+            {% elif order.status == 'awaiting_confirmation' %}<span class="badge badge-awaiting">Чек на проверке</span>
+            {% elif order.status == 'paid' %}<span class="badge badge-paid">Оплачен</span>
+            {% elif order.status == 'shipped' %}<span class="badge badge-shipped">Отправлен</span>
+            {% elif order.status == 'delivered' %}<span class="badge badge-delivered">Доставлен</span>
+            {% elif order.status == 'cancelled' %}<span class="badge badge-cancelled">Отменён</span>
+            {% else %}<span class="badge">{{ order.status }}</span>
+            {% endif %}
+            {% if order.receipt %}
+            <div style="margin-top:4px;">
+              <a href="{{ url_for('static', filename='photos/' + order.receipt.filename) }}"
+                 target="_blank" style="font-size:12px;color:#3b82f6;">📎 Чек</a>
+            </div>
+            {% endif %}
+          </td>
+          <td data-label="Действие">
+            <form class="status-form" action="{{ url_for('update_order_status', order_id=order.id) }}" method="post">
+              <select name="status">
+                <option value="new" {% if order.status == 'new' %}selected{% endif %}>Новый</option>
+                <option value="awaiting_confirmation" {% if order.status == 'awaiting_confirmation' %}selected{% endif %}>Чек на проверке</option>
+                <option value="paid" {% if order.status == 'paid' %}selected{% endif %}>Оплачен</option>
+                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Отправлен</option>
+                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Доставлен</option>
+                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Отменён</option>
+              </select>
+              <button type="submit">Сохранить</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+      <p style="font-size:18px;font-weight:700;">Заказов нет</p>
+      <p>{% if status_filter %}По выбранному фильтру заказов не найдено{% else %}Ещё не было ни одного заказа{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Пагинация -->
+  {% if orders.pages > 1 %}
+  <div class="pagination">
+    {% if orders.has_prev %}
+    <a href="?page={{ orders.prev_num }}{% if status_filter %}&status={{ status_filter }}{% endif %}">← Назад</a>
+    {% endif %}
+    {% for p in orders.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if p %}
+        {% if p == orders.page %}
+        <span class="current">{{ p }}</span>
+        {% else %}
+        <a href="?page={{ p }}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ p }}</a>
+        {% endif %}
+      {% else %}
+        <span>…</span>
+      {% endif %}
+    {% endfor %}
+    {% if orders.has_next %}
+    <a href="?page={{ orders.next_num }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Вперёд →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказ оформлен</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { background:#fff; font-family: Inter, Arial, sans-serif; margin:0; color:#050f0f; }
+    .success-page { max-width: 600px; margin: 80px auto; padding: 0 20px; text-align: center; }
+    .success-icon { font-size: 64px; margin-bottom: 24px; }
+    h1 { font-size: 32px; margin-bottom: 12px; }
+    .order-num { color: #73818e; font-size: 18px; margin-bottom: 32px; }
+    .info-card { border: 1px solid #e4e9ee; border-radius: 16px; padding: 24px; text-align: left; margin-bottom: 28px; }
+    .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f3f5; font-size: 15px; }
+    .info-row:last-child { border-bottom: 0; }
+    .info-label { color: #73818e; }
+    .info-value { font-weight: 700; }
+    .status-badge { display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .status-new { background: #fff3cd; color: #856404; }
+    .status-awaiting { background: #cfe2ff; color: #084298; }
+    .status-paid { background: #d1e7dd; color: #0a3622; }
+    .btn-pay { display: block; background: linear-gradient(90deg,#ff5266,#ff315f); color:#fff; text-decoration:none;
+               border-radius: 14px; padding: 18px; font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+    .btn-catalog { display: block; border: 1px solid #d9e1e8; color: #586776; text-decoration:none;
+                   border-radius: 14px; padding: 15px; font-size: 16px; font-weight: 600; }
+    .receipt-done { background: #d1e7dd; border-radius: 12px; padding: 16px 20px; color: #0a3622;
+                    font-weight: 600; margin-bottom: 20px; }
+    {% with messages = get_flashed_messages() %}{% if messages %}
+    .flash { background:#d1e7dd; border-radius:10px; padding:14px 18px; color:#0a3622; margin-bottom:20px; font-weight:600; }
+    {% endif %}{% endwith %}
+  </style>
+</head>
+<body>
+  <div class="success-page">
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+      <div class="flash">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="success-icon">✅</div>
+    <h1>Заказ оформлен!</h1>
+    <div class="order-num">Заказ №{{ order.id }}</div>
+
+    <div class="info-card">
+      <div class="info-row">
+        <span class="info-label">Получатель</span>
+        <span class="info-value">{{ order.customer_name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Телефон</span>
+        <span class="info-value">{{ order.customer_phone }}</span>
+      </div>
+      {% if order.delivery_address %}
+      <div class="info-row">
+        <span class="info-label">Адрес доставки</span>
+        <span class="info-value">{{ order.delivery_address }}</span>
+      </div>
+      {% endif %}
+      <div class="info-row">
+        <span class="info-label">Сумма товаров</span>
+        <span class="info-value">{{ order.total_price|int }} ₽</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Доставка</span>
+        <span class="info-value">{{ order.delivery_price|int }} ₽</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Итого к оплате</span>
+        <span class="info-value" style="font-size:18px;color:#ff315f;">{{ (order.total_price + order.delivery_price)|int }} ₽</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Статус</span>
+        <span class="info-value">
+          {% if order.status == 'new' %}
+            <span class="status-badge status-new">Ожидает оплаты</span>
+          {% elif order.status == 'awaiting_confirmation' %}
+            <span class="status-badge status-awaiting">Чек на проверке</span>
+          {% elif order.status == 'paid' %}
+            <span class="status-badge status-paid">Оплачен ✓</span>
+          {% else %}
+            {{ order.status_display }}
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    {% if order.status == 'awaiting_confirmation' %}
+    <div class="receipt-done">Чек загружен, ожидается подтверждение оплаты.</div>
+    <a class="btn-catalog" href="{{ url_for('catalog') }}">Вернуться в каталог</a>
+
+    {% elif order.status == 'new' %}
+    <a class="btn-pay" href="{{ url_for('order_pay', order_id=order.id) }}">Оплатить заказ →</a>
+    <a class="btn-catalog" href="{{ url_for('catalog') }}">Оплатить позже</a>
+
+    {% else %}
+    <a class="btn-catalog" href="{{ url_for('catalog') }}">Вернуться в каталог</a>
+    {% endif %}
+  </div>
+</body>
+</html>

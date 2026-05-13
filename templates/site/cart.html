@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Корзина</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      background: #fff;
+      color: #050f0f;
+      font-family: Inter, Arial, sans-serif;
+      margin: 0;
+    }
+
+    .cart-page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 48px 20px 70px;
+    }
+
+    .cart-title {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .cart-title h1 {
+      font-size: 34px;
+      margin: 0;
+    }
+
+    .cart-badge {
+      background: #f0f3f5;
+      color: #73818e;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-weight: 700;
+    }
+
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .cart-card,
+    .summary-card,
+    .recommend-card {
+      border: 1px solid #e4e9ee;
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .cart-card {
+      padding: 20px 24px;
+    }
+
+    .cart-header {
+      display: grid;
+      grid-template-columns: 1fr 120px 160px 120px;
+      color: #73818e;
+      font-size: 14px;
+      padding: 0 0 18px 92px;
+      border-bottom: 1px solid #eef2f5;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 42px 120px 1fr 120px 160px 120px;
+      gap: 18px;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid #eef2f5;
+    }
+
+    .cart-row:last-child {
+      border-bottom: 0;
+    }
+
+    .remove-btn {
+      border: 0;
+      background: transparent;
+      font-size: 26px;
+      color: #8a98a8;
+      cursor: pointer;
+    }
+
+    .cart-img {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #f8f8f8;
+    }
+
+    .item-title {
+      font-weight: 800;
+      font-size: 17px;
+      margin-bottom: 7px;
+    }
+
+    .original {
+      color: #32c653;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .item-meta {
+      color: #73818e;
+      line-height: 1.7;
+    }
+
+    .price,
+    .line-sum {
+      font-weight: 800;
+    }
+
+    .qty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 130px;
+      height: 42px;
+      border: 1px solid #d9e1e8;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .qty a {
+      width: 42px;
+      text-align: center;
+      text-decoration: none;
+      color: #1f2a37;
+      font-size: 20px;
+    }
+
+    .qty span {
+      flex: 1;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .cart-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 20px;
+    }
+
+    .light-btn {
+      border: 1px solid #d9e1e8;
+      background: #f7f9fb;
+      color: #586776;
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .summary-card {
+      padding: 24px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .summary-card h2 {
+      margin: 0 0 28px;
+      font-size: 26px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      font-size: 16px;
+    }
+
+    .muted {
+      color: #73818e;
+      font-size: 14px;
+      margin-top: 3px;
+    }
+
+    .summary-total {
+      border-top: 1px solid #e4e9ee;
+      padding-top: 22px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .pink-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      border: 0;
+      width: 100%;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ff5266, #ff315f);
+      color: #fff;
+      padding: 17px 10px;
+      font-size: 18px;
+      font-weight: 800;
+      margin: 24px 0 26px;
+    }
+
+    .benefit {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .benefit-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #e9f8ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #33a8dc;
+      font-weight: 900;
+    }
+
+    .benefit-title {
+      font-weight: 800;
+    }
+
+    .recommend-card {
+      margin-top: 22px;
+      padding: 20px 22px;
+    }
+
+    .recommend-head {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .recommend-head h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .recommend-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    .rec-item {
+      text-decoration: none;
+      color: #050f0f;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rec-img {
+      width: 100%;
+      height: 115px;
+      object-fit: contain;
+      background: #fafafa;
+      border-radius: 12px;
+    }
+
+    .rec-title {
+      font-weight: 400;
+      margin-top: 10px;
+      min-height: 40px;
+    }
+
+    .rec-price {
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    @media(max-width:1000px) {
+      .cart-layout {
+        grid-template-columns: 1fr
+      }
+
+      .cart-header {
+        display: none
+      }
+
+      .cart-row {
+        grid-template-columns: 35px 90px 1fr;
+      }
+
+      .price,
+      .qty,
+      .line-sum {
+        grid-column: 3
+      }
+
+      .summary-card {
+        position: static
+      }
+
+      .recommend-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="top-menu">
+    <div class="container-def">
+      <div class="top-menu__wrap">
+        <div class="top-menu__content">
+          <a class="top-menu__logo logo-def" href="/"><img class="logo-def__img"
+              src="{{ url_for('static', filename='assets/logo.png') }}" alt=""></a>
+          <nav class="top-menu__nav">
+            <ul class="links-def">
+              <li class="links-def__el"><a class="links-def__link" href="/catalog/0">Одежда</a></li>
+              <li class="links-def__el"><a class="links-def__link" href="/catalog/1">Обувь</a></li>
+              <li class="links-def__el"><a class="links-def__link" href="/catalog/2">Аксессуары</a></li>
+              <li class="links-def__el"><a class="links-def__link" href="/#sec-calc">Калькулятор стоимости</a></li>
+              <li class="links-def__el"><a class="links-def__link" href="/faq">Помощь</a></li>
+            </ul>
+          </nav>
+          <a class="top-menu__tg tg-info" href="https://t.me/MargielaStore" target="_blank">
+            <div class="tg-info__body">
+              <div class="tg-info__title">Наш телеграм канал</div>
+              <div class="tg-info__text">Telegram web app</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="cart-page">
+    <div class="cart-title">
+      <h1>Ваша корзина</h1>
+      <div class="cart-badge">{{ total_count }} товара</div>
+    </div>
+
+    {% if products %}
+    <div class="cart-layout">
+      <section>
+        <div class="cart-card">
+          <div class="cart-header">
+            <div>Товар</div>
+            <div>Цена</div>
+            <div>Количество</div>
+            <div>Сумма</div>
+          </div>
+
+          {% for item in products %}
+          {% set product = item.product %}
+          <div class="cart-row">
+            <form action="{{ url_for('remove_from_cart', product_id=product.id) }}" method="post">
+              <input type="hidden" name="size" value="{{ item.size }}">
+              <button class="remove-btn" title="Удалить">×</button>
+            </form>
+            <img class="cart-img"
+              src="{{ photo_src(product.photos[0].filename) if product.photos else photo_src(none) }}"
+              alt="">
+            <div>
+              <div class="item-title">{{ product.manufacturer }} {{ product.model }}</div>
+              <div class="original">● Оригинал</div>
+              <div class="item-meta">Размер: {{ item.size }}<br>Артикул: {{ product.article_number }}</div>
+            </div>
+            <div class="price">{{ product.price|int }} ₽</div>
+            <div class="qty">
+              <a href="{{ url_for('cart_decrease', product_id=product.id, size=item.size) }}">−</a>
+              <span>{{ item.quantity }}</span>
+              <a href="{{ url_for('cart_increase', product_id=product.id, size=item.size) }}">+</a>
+            </div>
+            <div class="line-sum">{{ item.sum|int }} ₽</div>
+          </div>
+          {% endfor %}
+
+          <div class="cart-actions">
+            <a class="light-btn" href="{{ url_for('cart_clear') }}">🗑 Очистить корзину</a>
+            <a class="light-btn" href="{{ url_for('catalog') }}">← Продолжить покупки</a>
+          </div>
+        </div>
+
+        {% if recommendations %}
+        <div class="recommend-card">
+          <div class="recommend-head">
+            <h3>Вам может понравиться
+              {% if rec_reasons %}
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(90deg,#7c3aed,#a855f7);border-radius:20px;padding:3px 10px;margin-left:10px;vertical-align:middle;">
+                ✦ Рекомендовано ИИ-агентом
+              </span>
+              {% endif %}
+            </h3>
+            <a href="{{ url_for('catalog') }}">Смотреть все</a>
+          </div>
+          <div class="recommend-grid">
+            {% for rec in recommendations %}
+            {% set sig = rec_signals.get(rec.id, '') if rec_signals else '' %}
+            {% set sig_map = {'hot': ('🔥', '#ff6b35', 'Популярный'), 'top': ('⭐', '#f59e0b', 'Топ рейтинг'), 'style': ('✓', '#7c3aed', 'Ваш стиль'), 'new': ('✨', '#0ea5e9', 'Новинка')} %}
+            {% set sig_icon, sig_color, sig_label = sig_map.get(sig, ('✦', '#7c3aed', '')) %}
+            <a class="rec-item rec-link rec-card-wrap" href="{{ url_for('card_product', product_id=rec.id) }}" data-rec-id="{{ rec.id }}" style="position:relative;display:block;">
+              <div style="position:relative;">
+                <img class="rec-img"
+                  src="{{ photo_src(rec.photos[0].filename) if rec.photos else photo_src(none) }}"
+                  alt="">
+                {% if sig %}
+                <div style="position:absolute;top:6px;right:6px;background:{{ sig_color }};color:#fff;border-radius:16px;padding:3px 8px;font-size:11px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.18);">
+                  {{ sig_icon }} {{ sig_label }}
+                </div>
+                {% endif %}
+                {% if rec_reasons and rec.id in rec_reasons %}
+                <div class="rec-tooltip" style="display:none;position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(5,15,15,.85);color:#fff;border-radius:8px;padding:7px 10px;font-size:11px;line-height:1.4;max-width:180px;text-align:center;z-index:10;pointer-events:none;">
+                  {{ rec_reasons[rec.id] }}
+                </div>
+                {% endif %}
+              </div>
+              <div class="rec-title" style="text-align:center;">{{ rec.manufacturer }} {{ rec.model }}</div>
+              {% if rec_ratings and rec.id in rec_ratings %}
+              {% set rat = rec_ratings[rec.id] %}
+              <div style="display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;">
+                <span style="color:#f59e0b;font-size:13px;">{% for i in range(1,6) %}{% if i <= rat|round(0,'floor')|int %}★{% else %}☆{% endif %}{% endfor %}</span>
+                <span style="color:#73818e;font-size:11px;font-weight:600;">{{ '%.1f'|format(rat) }}</span>
+              </div>
+              {% endif %}
+              <div class="rec-price" style="text-align:center;">{{ rec.price|int }} ₽</div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </section>
+
+      <aside class="summary-card">
+        <h2>Итого</h2>
+        <div class="summary-line"><span>Товары ({{ total_count }})</span><b>{{ sum_price|int }} ₽</b></div>
+        <div class="summary-line"><span>Доставка<div class="muted">Оплачивается при получении</div></span><b>{{
+            delivery_price }} ₽</b></div>
+        <div class="summary-line summary-total"><span>Итого к оплате</span><span>{{ (sum_price + delivery_price)|int }}
+            ₽</span></div>
+        <a class="pink-btn" href="{{ url_for('checkout') }}">Перейти к оформлению</a>
+        <div class="benefit">
+          <div class="benefit-icon">✓</div>
+          <div>
+            <div class="benefit-title">Оригинальные товары</div>
+            <div class="muted">Только подлинная продукция</div>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-icon">🚚</div>
+          <div>
+            <div class="benefit-title">Быстрая доставка</div>
+            <div class="muted">По всей России</div>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-icon">?</div>
+          <div>
+            <div class="benefit-title">Поддержка 24/7</div>
+            <div class="muted">Ответим на любые вопросы</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+    {% else %}
+    <div class="cart-card empty">
+      <h2>Корзина пустая</h2>
+      <p>Добавьте товар из каталога, чтобы оформить заказ.</p>
+      <a class="pink-btn" style="max-width:300px;margin:24px auto 0" href="{{ url_for('catalog') }}">Перейти в
+        каталог</a>
+    </div>
+    {% endif %}
+  </main>
+  <script>
+    document.querySelectorAll('.rec-link').forEach(function(link) {
+      link.addEventListener('click', function() {
+        navigator.sendBeacon('/rec-click/' + this.dataset.recId);
+      });
+    });
+
+    document.querySelectorAll('.rec-card-wrap').forEach(function(card) {
+      var tooltip = card.querySelector('.rec-tooltip');
+      if (!tooltip) return;
+      card.addEventListener('mouseenter', function() { tooltip.style.display = 'block'; });
+      card.addEventListener('mouseleave', function() { tooltip.style.display = 'none'; });
+    });
+  </script>
+</body>
+
+</html>

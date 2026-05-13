@@ -1,0 +1,45 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Database
+*.sqlite3
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Logs
+logs/
+
+# Uploads (user photos, receipts — не храним в git)
+static/photos/*.jpg
+static/photos/*.jpeg
+static/photos/*.png
+static/photos/*.webp
+static/photos/*.gif
+static/photos/jpg
+static/photos/pdf
+static/photos/receipt_*
+
+# Temp files
+run_err.txt
+run_out.txt
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flask / Migrations cache
+instance/

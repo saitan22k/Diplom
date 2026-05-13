@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Загрузка чека</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { background:#fff; font-family: Inter, Arial, sans-serif; margin:0; color:#050f0f; }
+    .upload-page { max-width: 500px; margin: 80px auto; padding: 0 20px; text-align:center; }
+    h1 { font-size: 28px; margin-bottom: 10px; }
+    .subtitle { color:#73818e; margin-bottom: 36px; line-height:1.6; }
+    .drop-zone { border: 2px dashed #d9e1e8; border-radius:16px; padding: 48px 24px;
+                 cursor:pointer; transition: border-color 0.2s; margin-bottom: 24px; }
+    .drop-zone:hover, .drop-zone.active { border-color: #ff315f; background:#fff5f6; }
+    .drop-icon { font-size:48px; margin-bottom:14px; }
+    .drop-text { color:#73818e; font-size:15px; }
+    .drop-text b { color:#050f0f; }
+    #file-input { display:none; }
+    .file-chosen { margin-top:12px; font-size:14px; color:#32c653; font-weight:600; display:none; }
+    .btn-submit { width:100%; background:linear-gradient(90deg,#ff5266,#ff315f); color:#fff;
+                  border:none; border-radius:14px; padding:18px; font-size:18px;
+                  font-weight:800; cursor:pointer; }
+    .btn-submit:disabled { opacity:0.5; cursor:not-allowed; }
+    .btn-back { display:block; text-align:center; color:#73818e; text-decoration:none;
+                margin-top:14px; font-size:14px; }
+    .flash { background:#f8d7da; border-radius:10px; padding:14px 18px; color:#842029; margin-bottom:20px; font-weight:600; }
+  </style>
+</head>
+<body>
+<div class="upload-page">
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for msg in messages %}<div class="flash">{{ msg }}</div>{% endfor %}
+  {% endif %}
+  {% endwith %}
+
+  <div class="drop-icon">🧾</div>
+  <h1>Загрузите чек</h1>
+  <div class="subtitle">
+    Прикрепите квитанцию перевода из приложения банка.<br>
+    Если квитанции нет — подойдёт скриншот.
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" id="upload-form"
+        action="{{ url_for('order_upload_receipt', order_id=order.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <div class="drop-icon" id="drop-icon">📎</div>
+      <div class="drop-text"><b>Нажмите для выбора файла</b><br>или перетащите сюда</div>
+      <div class="drop-text" style="margin-top:8px;font-size:13px;">JPG, PNG, PDF до 10 МБ</div>
+      <div class="file-chosen" id="file-chosen"></div>
+    </div>
+
+    <input type="file" name="receipt" id="file-input" accept="image/*,.pdf">
+
+    <button type="submit" class="btn-submit" id="submit-btn" disabled>
+      Отправить чек
+    </button>
+  </form>
+
+  <a class="btn-back" href="{{ url_for('order_pay', order_id=order.id) }}">← Назад к реквизитам</a>
+</div>
+
+<script>
+  const fileInput = document.getElementById('file-input');
+  const fileChosen = document.getElementById('file-chosen');
+  const submitBtn = document.getElementById('submit-btn');
+  const dropZone = document.getElementById('drop-zone');
+  const dropIcon = document.getElementById('drop-icon');
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) {
+      fileChosen.textContent = '✓ ' + fileInput.files[0].name;
+      fileChosen.style.display = 'block';
+      submitBtn.disabled = false;
+      dropIcon.textContent = '✅';
+    }
+  });
+
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('active'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('active');
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      fileInput.dispatchEvent(new Event('change'));
+    }
+  });
+</script>
+</body>
+</html>

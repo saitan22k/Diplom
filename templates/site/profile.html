@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Личный кабинет — thesortage</title>
+  <link rel="stylesheet" href="/static/css/style.css?ver=712"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { background: #f7f9fb; font-family: Inter, Arial, sans-serif; margin: 0; color: #050f0f; }
+    .top-bar { background: #050f0f; padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+    .top-bar a { color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .top-bar img { height: 28px; }
+    .top-bar nav { display: flex; gap: 24px; align-items: center; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    /* Шапка профиля */
+    .profile-head { display: flex; align-items: center; gap: 20px; margin-bottom: 36px; }
+    .profile-avatar { width: 64px; height: 64px; border-radius: 50%; background: #050f0f; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 24px; font-weight: 800; flex-shrink: 0; }
+    .profile-name { font-size: 22px; font-weight: 800; }
+    .profile-email { color: #73818e; font-size: 14px; margin-top: 2px; }
+
+    /* Flash */
+    .flash { background: #d1fae5; border: 1px solid #6ee7b7; color: #065f46; padding: 12px 16px; border-radius: 10px; margin-bottom: 24px; font-size: 14px; }
+
+    /* Секция */
+    .section-title { font-size: 18px; font-weight: 800; margin: 0 0 16px; }
+
+    /* Карточка заказа */
+    .order-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); padding: 20px 24px; margin-bottom: 16px; }
+    .order-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .order-num { font-size: 16px; font-weight: 800; }
+    .order-date { color: #73818e; font-size: 13px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .badge-new { background:#fff3cd; color:#856404; }
+    .badge-awaiting_confirmation { background:#cfe2ff; color:#084298; }
+    .badge-paid { background:#d1e7dd; color:#0a3622; }
+    .badge-shipped { background:#e2e3e5; color:#41464b; }
+    .badge-delivered { background:#badbcc; color:#0a3622; }
+    .badge-cancelled { background:#f8d7da; color:#842029; }
+    .order-items { border-top: 1px solid #eef2f5; padding-top: 14px; }
+    .order-item { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+    .order-item-name { color: #374151; }
+    .order-item-meta { color: #73818e; font-size: 13px; }
+    .order-total { border-top: 1px solid #eef2f5; margin-top: 12px; padding-top: 12px; display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; }
+
+    /* Пусто */
+    .empty { text-align: center; padding: 60px 20px; color: #73818e; }
+    .empty a { color: #050f0f; font-weight: 700; text-decoration: none; border-bottom: 2px solid #050f0f; }
+
+    /* Кнопка выхода */
+    .btn-logout { display: inline-block; padding: 10px 24px; background: #f7f9fb; border: 1.5px solid #d9e1e8; border-radius: 10px; font-size: 14px; font-weight: 600; color: #586776; text-decoration: none; cursor: pointer; }
+    .btn-logout:hover { background: #eef2f5; }
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="/"><img src="/static/img/logo.svg" alt="thesortage"/></a>
+  <nav>
+    <a href="/catalog/0">Одежда</a>
+    <a href="/catalog/1">Обувь</a>
+    <a href="/catalog/2">Аксессуары</a>
+    <a href="/cart">Корзина</a>
+  </nav>
+</div>
+
+<div class="wrap">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+
+  <!-- Шапка профиля -->
+  {% if current_user.is_authenticated %}
+  <div class="profile-head">
+    <div class="profile-avatar">{{ current_user.username[0]|upper }}</div>
+    <div>
+      <div class="profile-name">{{ current_user.username }}</div>
+      <div class="profile-email">{{ current_user.email }}</div>
+    </div>
+    <a href="{{ url_for('user_logout') }}" class="btn-logout" style="margin-left:auto;">Выйти</a>
+  </div>
+  {% else %}
+  <div class="profile-head">
+    <div class="profile-avatar">?</div>
+    <div>
+      <div class="profile-name">Гость</div>
+      <div class="profile-email">Заказы из вашей сессии</div>
+    </div>
+    <a href="{{ url_for('user_login') }}" class="btn-logout" style="margin-left:auto;">Войти</a>
+  </div>
+  {% endif %}
+
+  <!-- История заказов -->
+  <div class="section-title">История заказов</div>
+
+  {% if orders %}
+    {% for order in orders %}
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <span class="order-num">Заказ #{{ order.id }}</span>
+          <span class="order-date" style="margin-left:12px;">{{ order.created_at.strftime('%d.%m.%Y, %H:%M') }}</span>
+        </div>
+        <span class="badge badge-{{ order.status }}">
+          {% if order.status == 'new' %}Новый
+          {% elif order.status == 'awaiting_confirmation' %}Чек на проверке
+          {% elif order.status == 'paid' %}Оплачен
+          {% elif order.status == 'shipped' %}Отправлен
+          {% elif order.status == 'delivered' %}Доставлен
+          {% elif order.status == 'cancelled' %}Отменён
+          {% else %}{{ order.status }}{% endif %}
+        </span>
+      </div>
+
+      <div class="order-items">
+        {% for item in order.items %}
+        <div class="order-item">
+          <div>
+            <div class="order-item-name">{{ item.product.manufacturer }} {{ item.product.model }}</div>
+            <div class="order-item-meta">Размер: {{ item.size }} · {{ item.quantity }} шт.</div>
+          </div>
+          <div style="font-weight:600;">{{ (item.price * item.quantity)|int }} ₽</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="order-total">
+        <span>Итого с доставкой</span>
+        <span>{{ (order.total_price + order.delivery_price)|int }} ₽</span>
+      </div>
+
+      {% if order.status == 'new' %}
+      <div style="margin-top:14px;">
+        <a href="{{ url_for('order_pay', order_id=order.id) }}"
+           style="display:inline-block;padding:10px 22px;background:#050f0f;color:#fff;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;">
+          Оплатить заказ
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">
+      <p style="font-size:18px;font-weight:700;">Заказов пока нет</p>
+      <p><a href="/catalog/0">Перейти в каталог</a> и сделать первый заказ</p>
+    </div>
+  {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оформление заказа</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body{font-family:Inter,Arial,sans-serif;margin:0;background:#fff;color:#050f0f}.checkout-page{max-width:760px;margin:0 auto;padding:45px 20px 80px}.title{text-align:center;font-size:32px;margin-bottom:32px}.order-card{border:1px solid #e4e9ee;border-radius:18px;padding:26px}.product-row{display:flex;gap:18px;align-items:center;border-bottom:1px solid #eef2f5;padding:16px 0}.product-row:first-child{padding-top:0}.product-img{width:90px;height:90px;object-fit:contain;background:#fafafa;border-radius:12px}.product-title{font-weight:800}.muted{color:#73818e;margin-top:6px}.form-title{font-size:20px;font-weight:800;margin:28px 0 14px}.inp{display:block;width:100%;box-sizing:border-box;border:1px solid #d9e1e8;border-radius:10px;padding:16px;margin-bottom:10px}.summary{border-top:1px solid #e4e9ee;margin-top:24px;padding-top:20px}.line{display:flex;justify-content:space-between;margin-bottom:15px}.total{font-size:20px;font-weight:900}.pink-btn{display:block;text-align:center;text-decoration:none;border:0;width:100%;border-radius:12px;background:linear-gradient(90deg,#ff5266,#ff315f);color:#fff;padding:17px 10px;font-size:18px;font-weight:800;margin-top:18px}.back{display:inline-block;margin-top:18px;color:#73818e;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="checkout-page">
+    <h1 class="title">Оформление заказа</h1>
+    {% if products %}
+    <div class="order-card">
+      {% for item in products %}
+      {% set product = item.product %}
+      <div class="product-row">
+        <img class="product-img" src="{{ photo_src(product.photos[0].filename) if product.photos else photo_src(none) }}" alt="">
+        <div style="flex:1">
+          <div class="product-title">{{ product.manufacturer }} {{ product.model }}</div>
+          <div class="muted">Размер: {{ item.size }} · Количество: {{ item.quantity }}</div>
+        </div>
+        <b>{{ item.sum|int }} ₽</b>
+      </div>
+      {% endfor %}
+
+      <form method="POST" action="{{ url_for('checkout') }}">
+        {{ form.hidden_tag() }}
+
+        <div class="form-title">Кому выдать</div>
+        {{ form.customer_name(class="inp", placeholder="Имя и фамилия") }}
+        {{ form.customer_phone(class="inp", placeholder="+7 (•••) •••-••-••") }}
+        {{ form.customer_email(class="inp", placeholder="Email (необязательно)") }}
+
+        <div class="form-title">Адрес доставки</div>
+        {{ form.delivery_address(class="inp", placeholder="Город, улица, дом, квартира", rows=3) }}
+
+        {% if form.errors %}
+        <div style="color:#ff315f;margin-bottom:12px;font-size:14px;">
+          {% for field, errors in form.errors.items() %}
+            {% for error in errors %}{{ error }}<br>{% endfor %}
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="summary">
+          <div class="line"><span>Товары</span><b>{{ total_price|int }} ₽</b></div>
+          <div class="line"><span>Доставка</span><b>≈{{ delivery_price }} ₽</b></div>
+          <div class="line total"><span>Итого к оплате</span><span>{{ (total_price + delivery_price)|int }} ₽</span></div>
+        </div>
+
+        <button type="submit" class="pink-btn">Оформить заказ</button>
+      </form>
+      <a class="back" href="{{ url_for('cart') }}">← Вернуться в корзину</a>
+    </div>
+    {% else %}
+      <p>В корзине нет товаров.</p>
+      <a class="pink-btn" href="{{ url_for('catalog') }}">Перейти в каталог</a>
+    {% endif %}
+  </main>
+</body>
+</html>
